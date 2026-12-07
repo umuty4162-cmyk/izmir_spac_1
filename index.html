@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="tr"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTA0MjUyMTgwNzE3NzI1MDYyOCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2FhNzU2OTY0YmIzMjI5ZjNfc3Bha19rbXpfc2FoYS5odG1sLTc0MyJ9LCJleHAiOjE3OTY2NTE2MjksImlhdCI6MTc5NjY0ODAyOSwiYWxnIjoiUlMyNTYifQ.mEvqcBRS9_rwJARG_H0BiUiJBQzpXqCIq-2WErsXBbL7cUIW4Xq4D-l_m7C_YU93p4an6KyPp0l4DN00floMJeHy6vKI6tm_TpF8UuiJqZrcd9FMmiF_vgJ7J9s6SN_nUrUeA1_hzECAiiez1gwHjqTstCPxL2owGCbF3B8wBl7jI8KW3Y0ZA4QzU7MnUnG2RAHj3LcJMy1g1l3ezWJhM_uDjBTgQiWdEagjtar2SzUcGJasoOXgyx_XdVCSx-EqjWiWZQJ0ZbcUVdFvhgmSXaO1i8e5PYKymA1AU3EDyzlJmDwUSIenpd3ijPV_x1OjwlDRzO3Axbo6SsQ3CQO8yA","c_aa756964bb3229f3_spak_kmz_saha.html-743")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>İzmir SPAK &amp; KMZ Saha Haritası</title>
+
+  <!-- Mobil Uygulama (PWA) Meta Etiketleri -->
+  <meta name="application-name" content="İzmir SPAK">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="İzmir SPAK">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B1120">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/png;base64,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">
+  <link id="pwaManifest" rel="manifest" href="./manifest.json">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Leaflet Harita CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+
+  <!-- JSZip (KMZ Arşiv Çözücü & ZIP Paketleyici) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #0b1120;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0f172a;
+    }
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(15, 23, 42, 0.78) !important;
+      color: #94a3b8 !important;
+      border-radius: 6px !important;
+      margin: 4px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+    .leaflet-control-zoom {
+      border: none !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+      margin-top: 76px !important;
+      margin-right: 12px !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.25) !important;
+      width: 40px !important;
+      height: 40px !important;
+      line-height: 38px !important;
+      font-size: 18px !important;
+    }
+    .leaflet-control-zoom a:first-child {
+      border-top-left-radius: 12px !important;
+      border-top-right-radius: 12px !important;
+    }
+    .leaflet-control-zoom a:last-child {
+      border-bottom-left-radius: 12px !important;
+      border-bottom-right-radius: 12px !important;
+    }
+    .spak-radius-label {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #f97316;
+      color: #fed7aa;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .spak-station-label {
+      background: rgba(14, 116, 144, 0.92);
+      border: 1px solid #67e8f9;
+      color: #ecfeff;
+      font-weight: 600;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .kmz-point-label {
+      background: rgba(15, 23, 42, 0.92) !important;
+      border: 1px solid rgba(251, 146, 60, 0.75) !important;
+      color: #f8fafc !important;
+      font-weight: 700 !important;
+      font-size: 11px !important;
+      padding: 2px 7px !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+      white-space: nowrap !important;
+      pointer-events: none !important;
+    }
+    .kmz-point-label::before {
+      border-right-color: rgba(251, 146, 60, 0.75) !important;
+    }
+    .gps-pulse {
+      width: 18px;
+      height: 18px;
+      background: #3b82f6;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 rgba(59, 130, 246, 0.7);
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.relative{position:relative}.bottom-0{bottom:0px}.left-0{left:0px}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.top-20{top:5rem}.z-\[1000\]{z-index:1000}.z-\[1050\]{z-index:1050}.z-\[1100\]{z-index:1100}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-full{height:100%}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.max-h-44{max-height:11rem}.max-h-\[58vh\]{max-height:58vh}.min-h-\[44px\]{min-height:44px}.w-full{width:100%}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-\[92\%\]{width:92%}.max-w-3xl{max-width:48rem}.max-w-\[48\%\]{max-width:48%}.max-w-\[90vw\]{max-width:90vw}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-blue-500\/40{border-color:rgb(59 130 246 / 0.4)}.border-orange-500\/60{border-color:rgb(249 115 22 / 0.6)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-sky-500\/40{border-color:rgb(14 165 233 / 0.4)}.border-slate-600\/60{border-color:rgb(71 85 105 / 0.6)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-\[\#f97316\]{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-blue-600\/25{background-color:rgb(37 99 235 / 0.25)}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12 / var(--tw-bg-opacity, 1))}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-sky-600\/25{background-color:rgb(2 132 199 / 0.25)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-700\/80{background-color:rgb(51 65 85 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/40{background-color:rgb(30 41 59 / 0.4)}.bg-slate-800\/70{background-color:rgb(30 41 59 / 0.7)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-orange-300{--tw-text-opacity:1;color:rgb(253 186 116 / var(--tw-text-opacity, 1))}.text-orange-400{--tw-text-opacity:1;color:rgb(251 146 60 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-orange-500{accent-color:#f97316}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-lg{--tw-backdrop-blur:blur(16px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:bg-black\/50:hover{background-color:rgb(0 0 0 / 0.5)}.hover\:bg-blue-600\/40:hover{background-color:rgb(37 99 235 / 0.4)}.hover\:bg-orange-500:hover{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-600:hover{--tw-bg-opacity:1;background-color:rgb(234 88 12 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-600\/40:hover{background-color:rgb(2 132 199 / 0.4)}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-orange-500:focus{--tw-border-opacity:1;border-color:rgb(249 115 22 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:flex-none{flex:none}.sm\:rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.sm\:border{border-width:1px}.sm\:p-3{padding:0.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+<body class="relative w-full h-full select-none text-slate-100">
+
+  <!-- Tam Ekran Harita -->
+  <div id="map" class="leaflet-container leaflet-touch leaflet-retina leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0" style="position: relative;"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(0px, 0px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 20; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12590/18854" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 294px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12589/18854" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 38px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12590/18853" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 294px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12590/18855" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 294px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12591/18854" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 550px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12589/18853" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 38px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12589/18855" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 38px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12591/18853" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 550px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12591/18855" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 550px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12588/18854" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, -218px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12590/18852" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 294px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12590/18856" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 294px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12592/18854" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 806px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12588/18853" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, -218px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12588/18855" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, -218px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12589/18852" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 38px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12589/18856" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 38px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12591/18852" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 550px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12591/18856" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 550px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12592/18853" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 806px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12592/18855" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 806px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12588/18852" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, -218px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12588/18856" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, -218px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12592/18852" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 806px, 0px); opacity: 1;"><img alt="" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/12592/18856" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 806px, 0px); opacity: 1;"></div></div><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 20; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18854/12590@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 294px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18854/12589@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 38px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18853/12590@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 294px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18855/12590@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 294px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18854/12591@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 550px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18853/12589@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 38px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18855/12589@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 38px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18853/12591@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 550px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18855/12591@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 550px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18854/12588@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, -218px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18852/12590@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 294px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18856/12590@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 294px, 0px); opacity: 1;"><img alt="" src="https://c.basemaps.cartocdn.com/dark_only_labels/15/18854/12592@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(320px, 806px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18853/12588@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, -218px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18855/12588@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, -218px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18852/12589@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 38px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18856/12589@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 38px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18852/12591@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 550px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18856/12591@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 550px, 0px); opacity: 1;"><img alt="" src="https://b.basemaps.cartocdn.com/dark_only_labels/15/18853/12592@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(64px, 806px, 0px); opacity: 1;"><img alt="" src="https://d.basemaps.cartocdn.com/dark_only_labels/15/18855/12592@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(576px, 806px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18852/12588@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, -218px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18856/12588@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, -218px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18852/12592@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-192px, 806px, 0px); opacity: 1;"><img alt="" src="https://a.basemaps.cartocdn.com/dark_only_labels/15/18856/12592@2x.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(832px, 806px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"><svg pointer-events="none" class="leaflet-zoom-animated" width="1138" height="994" viewBox="-95 -83 1138 994" style="transform: translate3d(-95px, -83px, 0px);"><g><path class="leaflet-interactive" stroke="#f97316" stroke-opacity="0.95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#f97316" fill-opacity="0.06" fill-rule="evenodd" d="M469.68701724428684,414.18002332095057a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#f97316" fill-opacity="1" fill-rule="evenodd" d="M468,410a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#f97316" fill-opacity="1" fill-rule="evenodd" d="M471,416a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#f97316" fill-opacity="1" fill-rule="evenodd" d="M464,416a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#38bdf8" stroke-opacity="0.95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#38bdf8" fill-opacity="0.06" fill-rule="evenodd" d="M465.68701724428684,414.1800120808184a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#38bdf8" fill-opacity="1" fill-rule="evenodd" d="M468,406a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#38bdf8" fill-opacity="1" fill-rule="evenodd" d="M475,418a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#38bdf8" fill-opacity="1" fill-rule="evenodd" d="M461,418a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#eab308" stroke-opacity="0.95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#eab308" fill-opacity="0.06" fill-rule="evenodd" d="M460.68701724428684,414.1799854366109a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#eab308" fill-opacity="1" fill-rule="evenodd" d="M468,401a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#eab308" fill-opacity="1" fill-rule="evenodd" d="M479,421a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#eab308" fill-opacity="1" fill-rule="evenodd" d="M456,421a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#a855f7" stroke-opacity="0.95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#a855f7" fill-opacity="0.06" fill-rule="evenodd" d="M446.68701724428684,414.17986054252833a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#a855f7" fill-opacity="1" fill-rule="evenodd" d="M468,387a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#a855f7" fill-opacity="1" fill-rule="evenodd" d="M491,428a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path><path class="leaflet-interactive" stroke="#ffffff" stroke-opacity="1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#a855f7" fill-opacity="1" fill-rule="evenodd" d="M445,428a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 "></path></g></svg></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"><div class="leaflet-marker-icon leaflet-zoom-animated leaflet-interactive leaflet-marker-draggable" tabindex="0" role="button" style="margin-left: -11px; margin-top: -11px; width: 22px; height: 22px; transform: translate3d(474px, 414px, 0px); z-index: 1314;"><div style="width:22px;height:22px;background:#ea580c;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:800;">C0</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: -37px; margin-top: -11px; width: 74px; height: 22px; transform: translate3d(474px, 410px, 0px); z-index: 410;"><div class="spak-radius-label" style="border-color:#f97316;">R = 15 m</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(474px, 410px, 0px); z-index: 410;"><div class="spak-station-label">R15-S1</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(477px, 416px, 0px); z-index: 416;"><div class="spak-station-label">R15-S2</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(470px, 416px, 0px); z-index: 416;"><div class="spak-station-label">R15-S3</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: -37px; margin-top: -11px; width: 74px; height: 22px; transform: translate3d(474px, 406px, 0px); z-index: 406;"><div class="spak-radius-label" style="border-color:#38bdf8;">R = 30 m</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(474px, 406px, 0px); z-index: 406;"><div class="spak-station-label">R30-S1</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(481px, 418px, 0px); z-index: 418;"><div class="spak-station-label">R30-S2</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(467px, 418px, 0px); z-index: 418;"><div class="spak-station-label">R30-S3</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: -37px; margin-top: -11px; width: 74px; height: 22px; transform: translate3d(474px, 401px, 0px); z-index: 401;"><div class="spak-radius-label" style="border-color:#eab308;">R = 50 m</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(474px, 401px, 0px); z-index: 401;"><div class="spak-station-label">R50-S1</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(485px, 421px, 0px); z-index: 421;"><div class="spak-station-label">R50-S2</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(462px, 421px, 0px); z-index: 421;"><div class="spak-station-label">R50-S3</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: -37px; margin-top: -11px; width: 74px; height: 22px; transform: translate3d(474px, 387px, 0px); z-index: 387;"><div class="spak-radius-label" style="border-color:#a855f7;">R = 100 m</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(474px, 387px, 0px); z-index: 387;"><div class="spak-station-label">R100-S1</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(497px, 428px, 0px); z-index: 428;"><div class="spak-station-label">R100-S2</div></div><div class="leaflet-marker-icon leaflet-zoom-animated" tabindex="0" role="button" style="margin-left: 6px; margin-top: -9px; width: 64px; height: 18px; transform: translate3d(451px, 428px, 0px); z-index: 428;"><div class="spak-station-label">R100-S3</div></div></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"></div><div class="leaflet-top leaflet-right"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © Esri Uydu</div></div></div></div>
+
+  <!-- Üst Kontrol Çubuğu (Sadeleştirilmiş: Sadece KMZ Aç, Uydu ve GPS) -->
+  <header class="fixed top-0 left-0 right-0 z-[1000] p-2.5 sm:p-3 pointer-events-none">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3 py-2 shadow-2xl pointer-events-auto">
+      <!-- KMZ / KML Yükle Butonu (Tüm dosyaların telefonda seçilebilmesi için accept kısıtlaması yok) -->
+      <label for="kmzInput" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#f97316] hover:bg-orange-600 active:scale-95 transition text-white font-bold text-xs sm:text-sm px-4 py-2.5 min-h-[44px] rounded-xl cursor-pointer shadow-md">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"></path>
+        </svg>
+        <span>KMZ / KML Aç</span>
+        <input id="kmzInput" type="file" class="hidden">
+      </label>
+
+      <!-- Uydu / Sokak Haritası Geçişi -->
+      <button id="btnLayerToggle" type="button" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-100 font-semibold text-xs sm:text-sm px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-600/60">
+        <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"></path>
+        </svg>
+        <span id="layerLabel">Uydu</span>
+      </button>
+
+      <!-- Canlı GPS Konumu -->
+      <button id="btnGps" type="button" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-100 font-semibold text-xs sm:text-sm px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-600/60">
+        <svg id="gpsIcon" class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"></path>
+        </svg>
+        <span>GPS</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PC ZIP Paket İndirme Penceresi (ZIP'in içindeki temiz mobil HTML'de otomatik kaldırılır) -->
+  
+
+  <!-- Bilgilendirme Toast Mesajı -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[1100] hidden bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border border-slate-700 shadow-2xl max-w-[90vw] text-center"></div>
+
+  <!-- Haritadan Merkez Seçme Modu Göstergesi -->
+  <div id="pickModeBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-[1050] hidden bg-orange-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+    <span>Haritada SPAK merkez noktasına dokunun</span>
+    <button id="btnCancelPick" type="button" class="bg-black/30 hover:bg-black/50 px-2 py-0.5 rounded-full text-xs">İptal</button>
+  </div>
+
+  <!-- Alt Kontrol Paneli -->
+  <section id="bottomSheet" class="fixed bottom-0 left-0 right-0 z-[1000] max-w-3xl mx-auto bg-slate-900/95 backdrop-blur-lg border-t sm:border border-slate-700/80 sm:rounded-t-3xl rounded-t-3xl shadow-2xl transition-all duration-300">
+    <!-- Panel Aç/Kapat Tutamacı -->
+    <div id="sheetHeader" class="flex items-center justify-between px-4 py-3 cursor-pointer border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+        <div>
+          <h1 class="text-sm font-bold text-white leading-tight">İzmir SPAK &amp; KMZ Saha Paneli</h1>
+          <p id="statusSummary" class="text-[11px] text-slate-400">Merkez: 38.42373°, 27.14283°</p>
+        </div>
+      </div>
+      <button id="btnToggleSheet" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+        <svg id="chevronIcon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sekmeler -->
+    <div id="sheetBody" class="px-4 pt-2.5 pb-4 max-h-[58vh] overflow-y-auto no-scrollbar space-y-3">
+      <div class="grid grid-cols-2 gap-2 bg-slate-800/90 p-1 rounded-xl">
+        <button id="tabSpak" type="button" class="py-2 text-xs font-bold rounded-lg bg-orange-600 text-white shadow transition">
+          SPAK Çemberleri
+        </button>
+        <button id="tabKmz" type="button" class="py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+          <span>KMZ Noktaları</span>
+          <span id="kmzCountBadge" class="bg-slate-700 text-slate-200 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- SEKMELER: 1. SPAK Çember Ayarları -->
+      <div id="panelSpak" class="space-y-3">
+        <!-- Merkez Koordinat Kontrolü -->
+        <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Dizi Merkez Noktası (C0)</span>
+            <div class="flex gap-1.5">
+              <button id="btnPickOnMap" type="button" class="text-[11px] font-semibold bg-sky-600/25 text-sky-300 border border-sky-500/40 px-2.5 py-1.5 rounded-lg hover:bg-sky-600/40">
+                Haritadan Seç
+              </button>
+              <button id="btnCenterGps" type="button" class="text-[11px] font-semibold bg-blue-600/25 text-blue-300 border border-blue-500/40 px-2.5 py-1.5 rounded-lg hover:bg-blue-600/40">
+                GPS'e Al
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Enlem (Lat)</label>
+              <input id="inputLat" type="number" step="0.000001" value="38.423733" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Boylam (Lon)</label>
+              <input id="inputLon" type="number" step="0.000001" value="27.142826" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-orange-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Yarıçap & İstasyon Ayarları -->
+        <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="inputRadii" class="text-xs font-bold text-slate-300">Çember Yarıçapları (metre)</label>
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input id="chkShowSpak" type="checkbox" checked="" class="accent-orange-500 w-4 h-4 rounded">
+              <span>Çemberleri Göster</span>
+            </label>
+          </div>
+
+          <input id="inputRadii" type="text" value="15, 30, 50, 100" placeholder="Örn: 15, 30, 50, 100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-orange-300 focus:outline-none focus:border-orange-500">
+
+          <!-- Hızlı Yarıçap Önayarları -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-radii="10, 20, 40" class="preset-btn text-[11px] bg-slate-700/80 hover:bg-slate-600 px-2.5 py-1 rounded-lg text-slate-200">10-20-40m</button>
+            <button type="button" data-radii="15, 30, 50, 100" class="preset-btn text-[11px] bg-slate-700/80 hover:bg-slate-600 px-2.5 py-1 rounded-lg text-slate-200">15-30-50-100m</button>
+            <button type="button" data-radii="25, 50, 100, 200" class="preset-btn text-[11px] bg-slate-700/80 hover:bg-slate-600 px-2.5 py-1 rounded-lg text-slate-200">25-50-100-200m</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label for="selectStations" class="block text-[10px] text-slate-400 mb-1">Çember Başına Sensör</label>
+              <select id="selectStations" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+                <option value="0">Sadece Çemberler</option>
+                <option value="3" selected="">3 İstasyon (Üçgen 120°)</option>
+                <option value="4">4 İstasyon (Kare 90°)</option>
+                <option value="6">6 İstasyon (Altıgen 60°)</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputRotation" class="block text-[10px] text-slate-400 mb-1">Dizi Başlangıç Açısı (°)</label>
+              <input id="inputRotation" type="number" value="0" min="0" max="360" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-orange-500">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKMELER: 2. Yüklenen KMZ / KML Noktaları Listesi -->
+      <div id="panelKmz" class="hidden space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-700/70">
+          <span id="kmzFileName" class="text-xs font-semibold text-slate-300 truncate max-w-[48%]">Henüz KMZ yüklenmedi</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnToggleLabels" type="button" class="text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">
+              İsimler: Açık
+            </button>
+            <button id="btnZoomKmz" type="button" class="text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2.5 py-1 rounded-lg disabled:opacity-40" disabled="">
+              Odakla
+            </button>
+            <button id="btnClearKmz" type="button" class="text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2.5 py-1 rounded-lg disabled:opacity-40" disabled="">
+              Temizle
+            </button>
+          </div>
+        </div>
+
+        <div id="kmzPointsList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+          <div class="text-center py-6 text-xs text-slate-400 bg-slate-800/40 rounded-2xl border border-dashed border-slate-700">
+            Üstteki <span class="text-orange-400 font-bold">KMZ / KML Aç</span> butonuna dokunarak telefonunuzdaki KMZ dosyasını haritaya ekleyin.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      // 0. PWA Uygulama İkonu, Manifest ve Service Worker Kurulumu
+      (function setupPwaAssets() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0B1120';
+          ctx.fillRect(0, 0, 512, 512);
+
+          [
+            { r: 200, color: '#EA580C', w: 18 },
+            { r: 135, color: '#38BDF8', w: 14 },
+            { r: 70, color: '#F59E0B', w: 12 }
+          ].forEach(ring => {
+            ctx.beginPath();
+            ctx.arc(256, 256, ring.r, 0, Math.PI * 2);
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = ring.w;
+            ctx.stroke();
+          });
+
+          ctx.beginPath();
+          ctx.arc(256, 256, 24, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+
+          const iconPngUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.getElementById('appleTouchIcon');
+          if (appleIcon) appleIcon.href = iconPngUrl;
+
+          if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        } catch (e) {
+          console.warn('PWA ikon oluşturma atlandı:', e);
+        }
+      })();
+
+      // 1. Harita Katmanları ve Başlangıç Ayarları (İzmir Merkez)
+      const IZMIR_DEFAULT = [38.423733, 27.142826];
+      const map = L.map('map', {
+        center: IZMIR_DEFAULT,
+        zoom: 15,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'topright' }).addTo(map);
+
+      const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap'
+      });
+
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        attribution: '&copy; Esri Uydu'
+      });
+
+      const hybridLabelsLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
+        maxZoom: 20,
+        subdomains: 'abcd'
+      });
+
+      let isSatellite = true;
+      satelliteLayer.addTo(map);
+      hybridLabelsLayer.addTo(map);
+
+      const kmzLayerGroup = L.featureGroup().addTo(map);
+      const spakLayerGroup = L.featureGroup().addTo(map);
+      const gpsLayerGroup = L.layerGroup().addTo(map);
+
+      // 2. Durum Değişkenleri ve Yardımcı Fonksiyonlar
+      let spakCenter = { lat: IZMIR_DEFAULT[0], lon: IZMIR_DEFAULT[1] };
+      let currentSpakCircles = [];
+      let currentSpakStations = [];
+      let loadedKmzFeatures = [];
+      let showKmzLabels = true;
+      let isPickMode = false;
+      let gpsWatchId = null;
+      let lastGpsPos = null;
+      let toastTimer = null;
+
+      function showToast(msg, duration = 3000) {
+        const toastEl = document.getElementById('toast');
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, duration);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Jeodezik Hedef Nokta Hesabı (Merkezden R metre uzaklıkta ve azimuth açısında)
+      function destinationPoint(lat, lon, distanceMeters, bearingDeg) {
+        const R = 6378137;
+        const brng = (bearingDeg * Math.PI) / 180;
+        const lat1 = (lat * Math.PI) / 180;
+        const lon1 = (lon * Math.PI) / 180;
+        const angDist = distanceMeters / R;
+
+        const lat2 = Math.asin(
+          Math.sin(lat1) * Math.cos(angDist) +
+          Math.cos(lat1) * Math.sin(angDist) * Math.cos(brng)
+        );
+        const lon2 =
+          lon1 +
+          Math.atan2(
+            Math.sin(brng) * Math.sin(angDist) * Math.cos(lat1),
+            Math.cos(angDist) - Math.sin(lat1) * Math.sin(lat2)
+          );
+
+        return {
+          lat: (lat2 * 180) / Math.PI,
+          lon: (((lon2 * 180) / Math.PI + 540) % 360) - 180
+        };
+      }
+
+      // 3. SPAK Çemberleri ve Sensör İstasyonları Çizimi
+      function parseRadiiInput() {
+        const raw = document.getElementById('inputRadii').value;
+        return raw
+          .split(/[,;\s]+/)
+          .map(v => parseFloat(v.trim()))
+          .filter(n => !isNaN(n) && n > 0 && n <= 50000)
+          .sort((a, b) => a - b);
+      }
+
+      function renderSpakCircles() {
+        spakLayerGroup.clearLayers();
+        currentSpakCircles = [];
+        currentSpakStations = [];
+
+        const statusEl = document.getElementById('statusSummary');
+        if (statusEl) {
+          statusEl.textContent = `Merkez: ${spakCenter.lat.toFixed(5)}°, ${spakCenter.lon.toFixed(5)}°`;
+        }
+
+        const showSpak = document.getElementById('chkShowSpak').checked;
+        if (!showSpak) return;
+
+        // Sürüklenebilir Merkez İkonu (C0)
+        const centerIcon = L.divIcon({
+          className: '',
+          html: `<div style="width:22px;height:22px;background:#ea580c;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:800;">C0</div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+
+        const centerMarker = L.marker([spakCenter.lat, spakCenter.lon], {
+          icon: centerIcon,
+          draggable: true,
+          zIndexOffset: 900
+        }).addTo(spakLayerGroup);
+
+        centerMarker.bindPopup(`
+          <div class="text-slate-900 text-xs">
+            <div class="font-bold text-orange-600">SPAK Merkez İstasyonu (C0)</div>
+            <div class="font-mono mt-1">${spakCenter.lat.toFixed(6)}, ${spakCenter.lon.toFixed(6)}</div>
+            <div class="text-[11px] text-slate-600 mt-1">Konumu değiştirmek için pini sürükleyin.</div>
+          </div>
+        `);
+
+        centerMarker.on('dragend', function (e) {
+          const pos = e.target.getLatLng();
+          setSpakCenter(pos.lat, pos.lng, false);
+        });
+
+        const radii = parseRadiiInput();
+        const stationCount = parseInt(document.getElementById('selectStations').value, 10) || 0;
+        const startRotation = parseFloat(document.getElementById('inputRotation').value) || 0;
+        const palette = ['#f97316', '#38bdf8', '#eab308', '#a855f7', '#10b981', '#f43f5e'];
+
+        radii.forEach((radius, idx) => {
+          const color = palette[idx % palette.length];
+          currentSpakCircles.push(radius);
+
+          L.circle([spakCenter.lat, spakCenter.lon], {
+            radius: radius,
+            color: color,
+            weight: 2.5,
+            opacity: 0.95,
+            fillColor: color,
+            fillOpacity: 0.06
+          }).addTo(spakLayerGroup);
+
+          // Kuzey kenarında yarıçap etiketi
+          const northEdge = destinationPoint(spakCenter.lat, spakCenter.lon, radius, 0);
+          L.marker([northEdge.lat, northEdge.lon], {
+            interactive: false,
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="spak-radius-label" style="border-color:${color};">R = ${radius} m</div>`,
+              iconSize: [74, 22],
+              iconAnchor: [37, 11]
+            })
+          }).addTo(spakLayerGroup);
+
+          // Çember üzerindeki jeofon / sensör noktaları
+          if (stationCount > 0) {
+            const stepDeg = 360 / stationCount;
+            for (let s = 0; s < stationCount; s++) {
+              const azimuth = (startRotation + s * stepDeg) % 360;
+              const stPos = destinationPoint(spakCenter.lat, spakCenter.lon, radius, azimuth);
+              const code = `R${radius}-S${s + 1}`;
+              currentSpakStations.push({ code, radius, azimuth, lat: stPos.lat, lon: stPos.lon });
+
+              const stMarker = L.circleMarker([stPos.lat, stPos.lon], {
+                radius: 5.5,
+                color: '#ffffff',
+                weight: 1.5,
+                fillColor: color,
+                fillOpacity: 1
+              }).addTo(spakLayerGroup);
+
+              stMarker.bindPopup(`
+                <div class="text-slate-900 text-xs">
+                  <div class="font-bold text-sky-700">${code}</div>
+                  <div>Yarıçap: <b>${radius} m</b> | Azimut: <b>${azimuth.toFixed(0)}°</b></div>
+                  <div class="font-mono text-[11px] mt-1">${stPos.lat.toFixed(6)}, ${stPos.lon.toFixed(6)}</div>
+                </div>
+              `);
+
+              L.marker([stPos.lat, stPos.lon], {
+                interactive: false,
+                icon: L.divIcon({
+                  className: '',
+                  html: `<div class="spak-station-label">${code}</div>`,
+                  iconSize: [64, 18],
+                  iconAnchor: [-6, 9]
+                })
+              }).addTo(spakLayerGroup);
+            }
+          }
+        });
+      }
+
+      function setSpakCenter(lat, lon, panMap = true) {
+        spakCenter = { lat: Number(lat), lon: Number(lon) };
+        document.getElementById('inputLat').value = spakCenter.lat.toFixed(6);
+        document.getElementById('inputLon').value = spakCenter.lon.toFixed(6);
+        renderSpakCircles();
+        if (panMap) {
+          map.panTo([spakCenter.lat, spakCenter.lon]);
+        }
+      }
+
+      // 4. Hata Toleranslı Yerleşik KMZ / KML Ayrıştırıcı
+      function getImageMimeType(filePath) {
+        if (filePath.endsWith('.png')) return 'image/png';
+        if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) return 'image/jpeg';
+        if (filePath.endsWith('.gif')) return 'image/gif';
+        if (filePath.endsWith('.webp')) return 'image/webp';
+        if (filePath.endsWith('.svg')) return 'image/svg+xml';
+        return null;
+      }
+
+      function registerAssetPath(mapObj, rawPath, dataUrl) {
+        const clean = rawPath.replace(/^\.?\//, '').replace(/\\/g, '/');
+        mapObj[rawPath] = dataUrl;
+        mapObj[clean] = dataUrl;
+        mapObj[clean.toLowerCase()] = dataUrl;
+        const baseName = clean.split('/').pop();
+        if (baseName) {
+          mapObj[baseName] = dataUrl;
+          mapObj[baseName.toLowerCase()] = dataUrl;
+        }
+      }
+
+      function decodeXmlBytes(uint8) {
+        if (uint8.length >= 2 && uint8[0] === 0xff && uint8[1] === 0xfe) {
+          return new TextDecoder('utf-16le').decode(uint8);
+        }
+        if (uint8.length >= 2 && uint8[0] === 0xfe && uint8[1] === 0xff) {
+          return new TextDecoder('utf-16be').decode(uint8);
+        }
+        const utf8Text = new TextDecoder('utf-8').decode(uint8);
+        if (/encoding=["']windows-1254["']|encoding=["']iso-8859-9["']/i.test(utf8Text.slice(0, 250))) {
+          try {
+            return new TextDecoder('windows-1254').decode(uint8);
+          } catch (_) {}
+        }
+        return utf8Text;
+      }
+
+      function sanitizeKmlXml(xmlText) {
+        let cleaned = xmlText.replace(/^\uFEFF/, '').trim();
+        cleaned = cleaned.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
+        if (/<kml(?![^>]*xmlns:gx)/i.test(cleaned) && /gx:/i.test(cleaned)) {
+          cleaned = cleaned.replace(/<kml/i, '<kml xmlns:gx="http://www.google.com/kml/ext/2.2"');
+        }
+        if (/<kml(?![^>]*xmlns:atom)/i.test(cleaned) && /atom:/i.test(cleaned)) {
+          cleaned = cleaned.replace(/<kml/i, '<kml xmlns:atom="http://www.w3.org/2005/Atom"');
+        }
+        return cleaned;
+      }
+
+      function parseCoordString(coordText) {
+        if (!coordText) return [];
+        const tokens = coordText.trim().split(/\s+/);
+        const coords = [];
+        for (const tok of tokens) {
+          const parts = tok.split(',');
+          if (parts.length >= 2) {
+            const lon = parseFloat(parts[0]);
+            const lat = parseFloat(parts[1]);
+            if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+              coords.push([lat, lon]);
+            }
+          }
+        }
+        return coords;
+      }
+
+      function parseKmlColor(kmlColor) {
+        if (!kmlColor || typeof kmlColor !== 'string') return null;
+        const hex = kmlColor.trim().replace(/^#/, '');
+        if (hex.length === 8) {
+          const bb = hex.slice(2, 4);
+          const gg = hex.slice(4, 6);
+          const rr = hex.slice(6, 8);
+          return `#${rr}${gg}${bb}`;
+        }
+        if (hex.length === 6) {
+          return `#${hex}`;
+        }
+        return null;
+      }
+
+      function getFirstDirectOrDescendantText(el, tagName) {
+        const list = el.getElementsByTagName(tagName);
+        if (list && list.length > 0 && list[0].textContent) {
+          return list[0].textContent.trim();
+        }
+        return '';
+      }
+
+      function extractExtendedDataInfo(pm) {
+        const rows = [];
+        let candidateName = '';
+        const dataNodes = pm.getElementsByTagName('Data');
+        for (let i = 0; i < dataNodes.length; i++) {
+          const key = dataNodes[i].getAttribute('name') || '';
+          const val = getFirstDirectOrDescendantText(dataNodes[i], 'value');
+          if (key && val) {
+            rows.push(`<div><span class="text-slate-500">${escapeHtml(key)}:</span> <b>${escapeHtml(val)}</b></div>`);
+            if (!candidateName && /^(ad|isim|name|kod|code|nokta|istasyon|station|no|id)$/i.test(key.trim())) {
+              candidateName = val;
+            }
+          }
+        }
+        const simpleNodes = pm.getElementsByTagName('SimpleData');
+        for (let i = 0; i < simpleNodes.length; i++) {
+          const key = simpleNodes[i].getAttribute('name') || '';
+          const val = (simpleNodes[i].textContent || '').trim();
+          if (key && val) {
+            rows.push(`<div><span class="text-slate-500">${escapeHtml(key)}:</span> <b>${escapeHtml(val)}</b></div>`);
+            if (!candidateName && /^(ad|isim|name|kod|code|nokta|istasyon|station|no|id)$/i.test(key.trim())) {
+              candidateName = val;
+            }
+          }
+        }
+        return {
+          html: rows.length ? `<div class="mt-1.5 pt-1.5 border-t border-slate-200 space-y-0.5 text-[11px]">${rows.join('')}</div>` : '',
+          candidateName
+        };
+      }
+
+      function parseKmlDocumentSafely(xmlText, embeddedAssets, fallbackDocName) {
+        const sanitized = sanitizeKmlXml(xmlText);
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(sanitized, 'text/xml');
+        const parserError = xmlDoc.getElementsByTagName('parsererror');
+
+        const results = [];
+
+        if (parserError && parserError.length > 0) {
+          // Yedek kurtarma ayrıştırıcısı (bozuk XML yapıları için)
+          const placemarkRegex = /<Placemark\b[\s\S]*?<\/Placemark>/gi;
+          let match;
+          let idx = 1;
+          while ((match = placemarkRegex.exec(xmlText)) !== null) {
+            const block = match[0];
+            const nameMatch = block.match(/<name[^>]*>([\s\S]*?)<\/name>/i);
+            const descMatch = block.match(/<description[^>]*>([\s\S]*?)<\/description>/i);
+            const coordMatch = block.match(/<coordinates[^>]*>([\s\S]*?)<\/coordinates>/i);
+            if (coordMatch) {
+              const pts = parseCoordString(coordMatch[1]);
+              if (pts.length > 0) {
+                const rawName = nameMatch ? nameMatch[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : `Nokta ${idx}`;
+                const rawDesc = descMatch ? descMatch[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : '';
+                results.push({
+                  type: pts.length === 1 ? 'Point' : 'LineString',
+                  name: rawName || `Nokta ${idx}`,
+                  description: rawDesc,
+                  latlngs: pts.length === 1 ? pts[0] : pts,
+                  iconUrl: null,
+                  hotSpot: null,
+                  color: '#fb923c'
+                });
+                idx++;
+              }
+            }
+          }
+          return results;
+        }
+
+        // Stil haritasını çöz
+        const styleMap = {};
+        const styles = xmlDoc.getElementsByTagName('Style');
+        for (let i = 0; i < styles.length; i++) {
+          const st = styles[i];
+          const id = st.getAttribute('id');
+          if (!id) continue;
+          const href = getFirstDirectOrDescendantText(st, 'href');
+          const lineColor = parseKmlColor(getFirstDirectOrDescendantText(st, 'color'));
+          let hotSpot = null;
+          const hsEl = st.getElementsByTagName('hotSpot')[0];
+          if (hsEl) {
+            hotSpot = {
+              x: parseFloat(hsEl.getAttribute('x') || '0.5'),
+              y: parseFloat(hsEl.getAttribute('y') || '0.5'),
+              xunits: hsEl.getAttribute('xunits') || 'fraction',
+              yunits: hsEl.getAttribute('yunits') || 'fraction'
+            };
+          }
+          styleMap['#' + id] = { href, color: lineColor, hotSpot };
+        }
+
+        const styleMaps = xmlDoc.getElementsByTagName('StyleMap');
+        for (let i = 0; i < styleMaps.length; i++) {
+          const sm = styleMaps[i];
+          const id = sm.getAttribute('id');
+          if (!id) continue;
+          const pairs = sm.getElementsByTagName('Pair');
+          for (let p = 0; p < pairs.length; p++) {
+            const key = getFirstDirectOrDescendantText(pairs[p], 'key');
+            const sUrl = getFirstDirectOrDescendantText(pairs[p], 'styleUrl');
+            if (key === 'normal' && sUrl && styleMap[sUrl]) {
+              styleMap['#' + id] = styleMap[sUrl];
+              break;
+            }
+          }
+        }
+
+        const placemarks = xmlDoc.getElementsByTagName('Placemark');
+        for (let i = 0; i < placemarks.length; i++) {
+          const pm = placemarks[i];
+          let name = getFirstDirectOrDescendantText(pm, 'name');
+          const desc = getFirstDirectOrDescendantText(pm, 'description');
+          const extInfo = extractExtendedDataInfo(pm);
+          if (!name && extInfo.candidateName) {
+            name = extInfo.candidateName;
+          }
+          if (!name) {
+            name = `Nokta ${i + 1}`;
+          }
+
+          let resolvedStyle = null;
+          const styleUrl = getFirstDirectOrDescendantText(pm, 'styleUrl');
+          if (styleUrl && styleMap[styleUrl]) {
+            resolvedStyle = styleMap[styleUrl];
+          }
+          const inlineHref = getFirstDirectOrDescendantText(pm, 'href');
+          const inlineColor = parseKmlColor(getFirstDirectOrDescendantText(pm, 'color'));
+          const iconHref = inlineHref || (resolvedStyle && resolvedStyle.href) || '';
+          const strokeColor = inlineColor || (resolvedStyle && resolvedStyle.color) || '#fb923c';
+          const hotSpot = (resolvedStyle && resolvedStyle.hotSpot) || null;
+
+          // Gömülü arşiv ikonu kontrolü (harici http linklerini kayma yapmaması için hariç tut)
+          let finalIconUrl = null;
+          if (iconHref && !/^https?:\/\//i.test(iconHref)) {
+            const cleanHref = iconHref.replace(/^\.?\//, '').replace(/\\/g, '/');
+            finalIconUrl =
+              embeddedAssets[iconHref] ||
+              embeddedAssets[cleanHref] ||
+              embeddedAssets[cleanHref.toLowerCase()] ||
+              embeddedAssets[cleanHref.split('/').pop()] ||
+              null;
+          }
+
+          const fullDescription = (desc ? `<div>${desc}</div>` : '') + extInfo.html;
+
+          // 1) Point geometrileri
+          const points = pm.getElementsByTagName('Point');
+          for (let p = 0; p < points.length; p++) {
+            const cText = getFirstDirectOrDescendantText(points[p], 'coordinates');
+            const pts = parseCoordString(cText);
+            if (pts.length > 0) {
+              results.push({
+                type: 'Point',
+                name,
+                description: fullDescription,
+                latlngs: pts[0],
+                iconUrl: finalIconUrl,
+                hotSpot,
+                color: strokeColor
+              });
+            }
+          }
+
+          // 2) LineString geometrileri
+          const lines = pm.getElementsByTagName('LineString');
+          for (let l = 0; l < lines.length; l++) {
+            const cText = getFirstDirectOrDescendantText(lines[l], 'coordinates');
+            const pts = parseCoordString(cText);
+            if (pts.length >= 2) {
+              results.push({
+                type: 'LineString',
+                name,
+                description: fullDescription,
+                latlngs: pts,
+                color: strokeColor
+              });
+            }
+          }
+
+          // 3) Polygon geometrileri
+          const polygons = pm.getElementsByTagName('Polygon');
+          for (let g = 0; g < polygons.length; g++) {
+            const outer = polygons[g].getElementsByTagName('outerBoundaryIs')[0] || polygons[g];
+            const cText = getFirstDirectOrDescendantText(outer, 'coordinates');
+            const pts = parseCoordString(cText);
+            if (pts.length >= 3) {
+              results.push({
+                type: 'Polygon',
+                name,
+                description: fullDescription,
+                latlngs: pts,
+                color: strokeColor
+              });
+            }
+          }
+
+          // 4) gx:Track geometrileri
+          const gxCoords = pm.getElementsByTagName('gx:coord');
+          if (gxCoords && gxCoords.length > 0) {
+            const trackPts = [];
+            for (let t = 0; t < gxCoords.length; t++) {
+              const parts = (gxCoords[t].textContent || '').trim().split(/\s+/);
+              if (parts.length >= 2) {
+                const lon = parseFloat(parts[0]);
+                const lat = parseFloat(parts[1]);
+                if (!isNaN(lat) && !isNaN(lon)) trackPts.push([lat, lon]);
+              }
+            }
+            if (trackPts.length > 0) {
+              results.push({
+                type: trackPts.length === 1 ? 'Point' : 'LineString',
+                name,
+                description: fullDescription,
+                latlngs: trackPts.length === 1 ? trackPts[0] : trackPts,
+                color: strokeColor
+              });
+            }
+          }
+        }
+
+        return results;
+      }
+
+      function renderParsedKmzItems(items, fileName) {
+        kmzLayerGroup.clearLayers();
+        loadedKmzFeatures = [];
+
+        items.forEach((item, idx) => {
+          const popupHtml = `
+            <div class="text-slate-900 text-xs max-w-[230px]">
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(item.name)}</div>
+              ${item.description ? `<div class="text-slate-600 mt-1 max-h-28 overflow-y-auto">${item.description}</div>` : ''}
+              ${item.type === 'Point' ? `
+                <div class="font-mono text-[11px] text-slate-500 mt-1">${item.latlngs[0].toFixed(6)}, ${item.latlngs[1].toFixed(6)}</div>
+                <button type="button" onclick="window.__setCenterFromPopup(${item.latlngs[0]}, ${item.latlngs[1]}, '${escapeHtml(item.name).replace(/'/g, "\\'")}')"
+                  class="mt-2 w-full bg-orange-600 text-white font-bold py-1.5 px-2.5 rounded-lg text-xs">
+                  SPAK Merkezi Yap
+                </button>
+              ` : ''}
+            </div>
+          `;
+
+          if (item.type === 'Point') {
+            let marker;
+            if (item.iconUrl) {
+              let anchorX = 16;
+              let anchorY = 16;
+              if (item.hotSpot && item.hotSpot.xunits === 'fraction') {
+                anchorX = Math.round(item.hotSpot.x * 32);
+                anchorY = Math.round((1 - item.hotSpot.y) * 32);
+              }
+              marker = L.marker(item.latlngs, {
+                icon: L.icon({
+                  iconUrl: item.iconUrl,
+                  iconSize: [32, 32],
+                  iconAnchor: [anchorX, anchorY],
+                  popupAnchor: [0, -anchorY]
+                })
+              });
+            } else {
+              // Tam koordinat merkezli nokta işaretçisi (yakınlaştırmada kayma yapmaz)
+              marker = L.circleMarker(item.latlngs, {
+                radius: 7.5,
+                color: '#ffffff',
+                weight: 2.2,
+                fillColor: item.color || '#f97316',
+                fillOpacity: 0.95
+              });
+            }
+
+            marker.bindPopup(popupHtml);
+            if (showKmzLabels && item.name) {
+              marker.bindTooltip(escapeHtml(item.name), {
+                permanent: true,
+                direction: 'right',
+                offset: [9, 0],
+                className: 'kmz-point-label'
+              });
+            }
+            marker.addTo(kmzLayerGroup);
+
+            loadedKmzFeatures.push({
+              id: idx + 1,
+              name: item.name,
+              lat: item.latlngs[0],
+              lon: item.latlngs[1],
+              layer: marker
+            });
+          } else if (item.type === 'LineString') {
+            const line = L.polyline(item.latlngs, {
+              color: item.color || '#38bdf8',
+              weight: 3.5,
+              opacity: 0.92
+            }).bindPopup(popupHtml);
+            line.addTo(kmzLayerGroup);
+          } else if (item.type === 'Polygon') {
+            const poly = L.polygon(item.latlngs, {
+              color: item.color || '#f59e0b',
+              weight: 2.5,
+              fillOpacity: 0.16
+            }).bindPopup(popupHtml);
+            poly.addTo(kmzLayerGroup);
+          }
+        });
+
+        document.getElementById('kmzFileName').textContent = fileName;
+        document.getElementById('kmzCountBadge').textContent = loadedKmzFeatures.length;
+        document.getElementById('btnZoomKmz').disabled = kmzLayerGroup.getLayers().length === 0;
+        document.getElementById('btnClearKmz').disabled = kmzLayerGroup.getLayers().length === 0;
+
+        renderKmzListUI();
+
+        if (kmzLayerGroup.getLayers().length > 0) {
+          map.fitBounds(kmzLayerGroup.getBounds(), { padding: [55, 55], maxZoom: 17 });
+        }
+
+        // Otomatik olarak KMZ sekmesini aç ve kullanıcıya bilgi ver
+        switchTab('kmz');
+        showToast(`${fileName} yüklendi (${loadedKmzFeatures.length} nokta).`);
+      }
+
+      async function processIncomingKmzFile(file) {
+        if (!file) return;
+        showToast(`"${file.name || 'KMZ Dosyası'}" işleniyor...`, 4000);
+
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const uint8 = new Uint8Array(arrayBuffer);
+          const isZipArchive =
+            (file.name && file.name.toLowerCase().endsWith('.kmz')) ||
+            (uint8.length >= 4 && uint8[0] === 0x50 && uint8[1] === 0x4b && uint8[2] === 0x03 && uint8[3] === 0x04);
+
+          const kmlDocuments = [];
+          const embeddedAssets = {};
+
+          if (isZipArchive) {
+            if (typeof JSZip === 'undefined') {
+              throw new Error('KMZ arşiv çözücü yüklenemedi. İnternet bağlantınızı kontrol edin.');
+            }
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir);
+
+            for (const entryPath of entries) {
+              const lower = entryPath.toLowerCase();
+              const mime = getImageMimeType(lower);
+              if (mime) {
+                try {
+                  const base64 = await zip.files[entryPath].async('base64');
+                  registerAssetPath(embeddedAssets, entryPath, `data:${mime};base64,${base64}`);
+                } catch (_) {}
+              }
+            }
+
+            const kmlPaths = entries
+              .filter(p => p.toLowerCase().endsWith('.kml'))
+              .sort((a, b) => {
+                if (a.toLowerCase() === 'doc.kml') return -1;
+                if (b.toLowerCase() === 'doc.kml') return 1;
+                return a.split('/').length - b.split('/').length;
+              });
+
+            if (kmlPaths.length === 0) {
+              throw new Error('KMZ arşivi içinde geçerli bir .kml dosyası bulunamadı.');
+            }
+
+            for (const kPath of kmlPaths) {
+              const rawBytes = await zip.files[kPath].async('uint8array');
+              kmlDocuments.push({ name: kPath, xmlText: decodeXmlBytes(rawBytes) });
+            }
+          } else {
+            kmlDocuments.push({ name: file.name || 'harita.kml', xmlText: decodeXmlBytes(uint8) });
+          }
+
+          const parsedItems = [];
+          for (const doc of kmlDocuments) {
+            parsedItems.push(...parseKmlDocumentSafely(doc.xmlText, embeddedAssets, doc.name));
+          }
+
+          if (parsedItems.length === 0) {
+            throw new Error('Dosyada geçerli koordinat (Nokta, Çizgi veya Alan) bulunamadı.');
+          }
+
+          renderParsedKmzItems(parsedItems, file.name || 'KMZ_Dosyasi.kmz');
+        } catch (err) {
+          console.error('KMZ/KML Yükleme Hatası:', err);
+          showToast('Hata: ' + (err.message || 'Dosya okunamadı.'), 5000);
+        }
+      }
+
+      document.getElementById('kmzInput').addEventListener('change', async function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        await processIncomingKmzFile(file);
+        e.target.value = '';
+      });
+
+      // Telefonda "Birlikte Aç" (File Handling) veya "Paylaş -> İzmir SPAK" (Share Target) yakalayıcı
+      (async function checkIncomingSharedOrOpenedFiles() {
+        try {
+          if ('launchQueue' in window && typeof LaunchParams !== 'undefined') {
+            window.launchQueue.setConsumer(async (launchParams) => {
+              if (launchParams.files && launchParams.files.length > 0) {
+                const file = await launchParams.files[0].getFile();
+                await processIncomingKmzFile(file);
+              }
+            });
+          }
+
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('shared_kmz') === '1' && 'caches' in window) {
+            const cache = await caches.open('spak-shared-files');
+            const cachedRes = await cache.match('/shared-kmz-file');
+            if (cachedRes) {
+              const blob = await cachedRes.blob();
+              const fileName = cachedRes.headers.get('X-File-Name') || 'paylasilan_dosya.kmz';
+              const sharedFile = new File([blob], decodeURIComponent(fileName), { type: blob.type });
+              await cache.delete('/shared-kmz-file');
+              window.history.replaceState({}, document.title, window.location.pathname);
+              await processIncomingKmzFile(sharedFile);
+            }
+          }
+        } catch (err) {
+          console.warn('Paylaşılan KMZ kontrolü atlandı:', err);
+        }
+      })();
+
+      window.__setCenterFromPopup = function (lat, lon, name) {
+        setSpakCenter(lat, lon, true);
+        map.closePopup();
+        showToast(`SPAK merkezi "${name}" olarak ayarlandı.`);
+      };
+
+      function renderKmzListUI() {
+        const listEl = document.getElementById('kmzPointsList');
+        if (loadedKmzFeatures.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-6 text-xs text-slate-400 bg-slate-800/40 rounded-2xl border border-dashed border-slate-700">
+              Üstteki <span class="text-orange-400 font-bold">KMZ / KML Aç</span> butonuna dokunarak telefonunuzdaki KMZ dosyasını haritaya ekleyin.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = loadedKmzFeatures.map((pt, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-800/90 border border-slate-700/70 rounded-xl px-3 py-2">
+            <div class="min-w-0 flex-1 cursor-pointer" data-focus-idx="${idx}">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(pt.name)}</div>
+              <div class="text-[10px] font-mono text-slate-400">${pt.lat.toFixed(6)}, ${pt.lon.toFixed(6)}</div>
+            </div>
+            <button type="button" data-center-idx="${idx}" class="shrink-0 bg-orange-600/25 hover:bg-orange-600 text-orange-300 hover:text-white border border-orange-500/40 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
+              Merkez Yap
+            </button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-focus-idx]').forEach(el => {
+          el.addEventListener('click', () => {
+            const pt = loadedKmzFeatures[parseInt(el.dataset.focusIdx, 10)];
+            if (pt) {
+              map.setView([pt.lat, pt.lon], 17);
+              pt.layer.openPopup();
+            }
+          });
+        });
+
+        listEl.querySelectorAll('[data-center-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pt = loadedKmzFeatures[parseInt(btn.dataset.centerIdx, 10)];
+            if (pt) {
+              setSpakCenter(pt.lat, pt.lon, true);
+              showToast(`SPAK merkezi: ${pt.name}`);
+            }
+          });
+        });
+      }
+
+      // 5. Canlı GPS Takibi
+      document.getElementById('btnGps').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+          showToast('Cihazınız GPS konum servisini desteklemiyor.');
+          return;
+        }
+
+        const btn = this;
+        const gpsIcon = document.getElementById('gpsIcon');
+
+        if (gpsWatchId !== null) {
+          navigator.geolocation.clearWatch(gpsWatchId);
+          gpsWatchId = null;
+          gpsLayerGroup.clearLayers();
+          btn.classList.remove('border-blue-500', 'bg-blue-950/70');
+          gpsIcon.classList.remove('animate-spin');
+          showToast('Canlı GPS takibi kapatıldı.');
+          return;
+        }
+
+        showToast('GPS konumu alınıyor...');
+        btn.classList.add('border-blue-500', 'bg-blue-950/70');
+        let firstFix = true;
+
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const { latitude, longitude, accuracy } = pos.coords;
+            lastGpsPos = { lat: latitude, lon: longitude, accuracy };
+            gpsLayerGroup.clearLayers();
+
+            L.circle([latitude, longitude], {
+              radius: accuracy,
+              color: '#3b82f6',
+              weight: 1,
+              fillColor: '#3b82f6',
+              fillOpacity: 0.14
+            }).addTo(gpsLayerGroup);
+
+            L.marker([latitude, longitude], {
+              icon: L.divIcon({
+                className: '',
+                html: `<div class="gps-pulse"></div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9]
+              })
+            })
+              .bindPopup(`<div class="text-slate-900 text-xs font-bold">Mevcut Konumunuz<br><span class="font-normal">Hassasiyet: ±${Math.round(accuracy)} m</span></div>`)
+              .addTo(gpsLayerGroup);
+
+            if (firstFix) {
+              map.setView([latitude, longitude], 17);
+              firstFix = false;
+              showToast(`Konum bulundu (±${Math.round(accuracy)} m)`);
+            }
+          },
+          (err) => {
+            console.warn(err);
+            showToast('GPS konumu alınamadı. Konum iznini veya HTTPS bağlantısını kontrol edin.');
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+            btn.classList.remove('border-blue-500', 'bg-blue-950/70');
+          },
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+        );
+      });
+
+      document.getElementById('btnCenterGps').addEventListener('click', function () {
+        if (lastGpsPos) {
+          setSpakCenter(lastGpsPos.lat, lastGpsPos.lon, true);
+          showToast('SPAK merkezi GPS konumunuza taşındı.');
+        } else {
+          document.getElementById('btnGps').click();
+          showToast('Önce GPS konumu alınıyor...');
+        }
+      });
+
+      // 6. Harita Katmanı, Haritadan Seçim ve Panel Etkileşimleri
+      document.getElementById('btnLayerToggle').addEventListener('click', function () {
+        const label = document.getElementById('layerLabel');
+        if (isSatellite) {
+          map.removeLayer(satelliteLayer);
+          map.removeLayer(hybridLabelsLayer);
+          streetLayer.addTo(map);
+          label.textContent = 'Sokak';
+        } else {
+          map.removeLayer(streetLayer);
+          satelliteLayer.addTo(map);
+          hybridLabelsLayer.addTo(map);
+          label.textContent = 'Uydu';
+        }
+        isSatellite = !isSatellite;
+      });
+
+      const pickBanner = document.getElementById('pickModeBanner');
+      document.getElementById('btnPickOnMap').addEventListener('click', () => {
+        isPickMode = true;
+        pickBanner.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelPick').addEventListener('click', () => {
+        isPickMode = false;
+        pickBanner.classList.add('hidden');
+      });
+
+      map.on('click', function (e) {
+        if (!isPickMode) return;
+        isPickMode = false;
+        pickBanner.classList.add('hidden');
+        setSpakCenter(e.latlng.lat, e.latlng.lng, false);
+        showToast('Yeni SPAK merkezi seçildi.');
+      });
+
+      // Sekme Geçişleri
+      const tabSpak = document.getElementById('tabSpak');
+      const tabKmz = document.getElementById('tabKmz');
+      const panelSpak = document.getElementById('panelSpak');
+      const panelKmz = document.getElementById('panelKmz');
+
+      function switchTab(target) {
+        if (target === 'spak') {
+          tabSpak.className = 'py-2 text-xs font-bold rounded-lg bg-orange-600 text-white shadow transition';
+          tabKmz.className = 'py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5';
+          panelSpak.classList.remove('hidden');
+          panelKmz.classList.add('hidden');
+        } else {
+          tabKmz.className = 'py-2 text-xs font-bold rounded-lg bg-orange-600 text-white shadow transition flex items-center justify-center gap-1.5';
+          tabSpak.className = 'py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+          panelKmz.classList.remove('hidden');
+          panelSpak.classList.add('hidden');
+        }
+      }
+
+      tabSpak.addEventListener('click', () => switchTab('spak'));
+      tabKmz.addEventListener('click', () => switchTab('kmz'));
+
+      // Alt Panel Aç/Kapat
+      let isSheetOpen = true;
+      document.getElementById('sheetHeader').addEventListener('click', () => {
+        isSheetOpen = !isSheetOpen;
+        const body = document.getElementById('sheetBody');
+        const chevron = document.getElementById('chevronIcon');
+        if (isSheetOpen) {
+          body.classList.remove('hidden');
+          chevron.style.transform = 'rotate(0deg)';
+        } else {
+          body.classList.add('hidden');
+          chevron.style.transform = 'rotate(180deg)';
+        }
+      });
+
+      // SPAK Form Dinleyicileri
+      document.getElementById('inputLat').addEventListener('change', function () {
+        const lat = parseFloat(this.value);
+        if (!isNaN(lat) && lat >= -90 && lat <= 90) {
+          setSpakCenter(lat, spakCenter.lon, true);
+        }
+      });
+
+      document.getElementById('inputLon').addEventListener('change', function () {
+        const lon = parseFloat(this.value);
+        if (!isNaN(lon) && lon >= -180 && lon <= 180) {
+          setSpakCenter(spakCenter.lat, lon, true);
+        }
+      });
+
+      document.getElementById('inputRadii').addEventListener('input', renderSpakCircles);
+      document.getElementById('chkShowSpak').addEventListener('change', renderSpakCircles);
+      document.getElementById('selectStations').addEventListener('change', renderSpakCircles);
+      document.getElementById('inputRotation').addEventListener('input', renderSpakCircles);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('inputRadii').value = btn.dataset.radii;
+          renderSpakCircles();
+        });
+      });
+
+      // KMZ İsim Etiketleri Aç/Kapat, Odakla & Temizle
+      document.getElementById('btnToggleLabels').addEventListener('click', function () {
+        showKmzLabels = !showKmzLabels;
+        this.textContent = showKmzLabels ? 'İsimler: Açık' : 'İsimler: Kapalı';
+        loadedKmzFeatures.forEach(pt => {
+          if (!pt.layer) return;
+          if (showKmzLabels && pt.name) {
+            pt.layer.bindTooltip(escapeHtml(pt.name), {
+              permanent: true,
+              direction: 'right',
+              offset: [9, 0],
+              className: 'kmz-point-label'
+            });
+          } else {
+            pt.layer.unbindTooltip();
+          }
+        });
+      });
+
+      document.getElementById('btnZoomKmz').addEventListener('click', () => {
+        if (kmzLayerGroup.getLayers().length > 0) {
+          map.fitBounds(kmzLayerGroup.getBounds(), { padding: [55, 55], maxZoom: 17 });
+        }
+      });
+
+      document.getElementById('btnClearKmz').addEventListener('click', () => {
+        kmzLayerGroup.clearLayers();
+        loadedKmzFeatures = [];
+        document.getElementById('kmzFileName').textContent = 'Henüz KMZ yüklenmedi';
+        document.getElementById('kmzCountBadge').textContent = '0';
+        document.getElementById('btnZoomKmz').disabled = true;
+        document.getElementById('btnClearKmz').disabled = true;
+        renderKmzListUI();
+        showToast('KMZ katmanı temizlendi.');
+      });
+
+      // 7. PC'den Hazır Çok Dosyalı PWA ZIP Paketi İndirme
+      async function downloadCleanAppZip() {
+        try {
+          if (typeof JSZip === 'undefined') {
+            showToast('ZIP kütüphanesi yüklenemedi, lütfen sayfayı yenileyin.');
+            return;
+          }
+          const zip = new JSZip();
+          const cloneDoc = document.documentElement.cloneNode(true);
+          const pcBar = cloneDoc.querySelector('#pcZipBar');
+          if (pcBar) pcBar.remove();
+
+          // Uygulama İkonu PNG
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0B1120';
+          ctx.fillRect(0, 0, 512, 512);
+          [
+            { r: 200, color: '#EA580C', w: 18 },
+            { r: 135, color: '#38BDF8', w: 14 },
+            { r: 70, color: '#F59E0B', w: 12 }
+          ].forEach(ring => {
+            ctx.beginPath();
+            ctx.arc(256, 256, ring.r, 0, Math.PI * 2);
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = ring.w;
+            ctx.stroke();
+          });
+          ctx.beginPath();
+          ctx.arc(256, 256, 24, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          const iconBase64 = canvas.toDataURL('image/png').split(',')[1];
+          zip.file('icon-512.png', iconBase64, { base64: true });
+
+          // manifest.json ("Birlikte Aç" ve "Paylaş -> İzmir SPAK")
+          const manifestJson = {
+            name: 'İzmir SPAK & KMZ Saha',
+            short_name: 'İzmir SPAK',
+            description: 'İzmir KMZ Nokta ve SPAK Çember Saha Uygulaması',
+            start_url: './index.html',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#0B1120',
+            theme_color: '#0B1120',
+            icons: [
+              { src: './icon-512.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ],
+            file_handlers: [
+              {
+                action: './index.html',
+                accept: {
+                  'application/vnd.google-earth.kmz': ['.kmz'],
+                  'application/vnd.google-earth.kml+xml': ['.kml'],
+                  'application/zip': ['.kmz'],
+                  'text/xml': ['.kml']
+                }
+              }
+            ],
+            share_target: {
+              action: './share-target',
+              method: 'POST',
+              enctype: 'multipart/form-data',
+              params: {
+                title: 'title',
+                text: 'text',
+                files: [
+                  {
+                    name: 'kmz_file',
+                    accept: ['.kmz', '.kml', 'application/vnd.google-earth.kmz', 'application/vnd.google-earth.kml+xml', 'application/zip', 'text/xml', '*/*']
+                  }
+                ]
+              }
+            }
+          };
+          zip.file('manifest.json', JSON.stringify(manifestJson, null, 2));
+
+          // Service Worker (sw.js)
+          const swCode = `
+const CACHE_NAME = 'izmir-spak-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    e.respondWith((async () => {
+      try {
+        const formData = await e.request.formData();
+        const file = formData.get('kmz_file');
+        if (file) {
+          const cache = await caches.open('spak-shared-files');
+          const headers = new Headers({
+            'Content-Type': file.type || 'application/vnd.google-earth.kmz',
+            'X-File-Name': encodeURIComponent(file.name || 'paylasilan.kmz')
+          });
+          await cache.put('/shared-kmz-file', new Response(file, { headers }));
+        }
+      } catch (err) {}
+      return Response.redirect('./index.html?shared_kmz=1', 303);
+    })());
+    return;
+  }
+
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request))
+  );
+});
+`;
+          zip.file('sw.js', swCode.trim());
+          zip.file('index.html', '<!DOCTYPE html>\n' + cloneDoc.outerHTML);
+          zip.file(
+            'TELEFONA_KURULUM_REHBERI.txt',
+            'İzmir SPAK & KMZ Saha Uygulaması Kurulumu:\n' +
+            '1. Bilgisayardan https://app.netlify.com/drop adresine girin.\n' +
+            '2. Bu "izmir_spak_uygulama.zip" dosyasını doğrudan sayfadaki kutuya sürükleyip bırakın.\n' +
+            '3. Oluşan https://...netlify.app linkini telefonunuza atıp açın ve "Ana Ekrana Ekle / Uygulamayı Yükle" deyin.\n' +
+            '4. Artık telefonunuzda herhangi bir KMZ dosyasına tıklayıp "Paylaş / Birlikte Aç -> İzmir SPAK" diyerek haritada açabilirsiniz.\n'
+          );
+
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'izmir_spak_uygulama.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('izmir_spak_uygulama.zip indirildi!');
+        } catch (err) {
+          console.error(err);
+          showToast('ZIP oluşturulurken hata oluştu.');
+        }
+      }
+
+      document.getElementById('btnDownloadZipNow').addEventListener('click', downloadCleanAppZip);
+      document.getElementById('btnCloseZipBar').addEventListener('click', () => {
+        document.getElementById('pcZipBar').classList.add('hidden');
+      });
+
+      // Başlangıç çizimi
+      renderSpakCircles();
+    })();
+  </script>
+
+</body></html>
